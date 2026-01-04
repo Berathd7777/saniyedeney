@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>???</title>
+    
+    <!-- Google Fonts: Digital Yazı Tipi (Orbitron) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* Temel Ayarlar ve Sıfırlama */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* Metin seçimini engelleme */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: #000000; /* Full Siyah */
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Orbitron', sans-serif;
+            color: #ffffff;
+        }
+
+        /* Sayaç Taşıyıcısı */
+        .timer-container {
+            display: flex;
+            flex-direction: column; /* Alt alta sıralama */
+            align-items: center;
+            justify-content: center;
+            gap: 4vh; /* Bloklar arası dikey boşluk */
+            text-align: center;
+            
+            /* Hafif Neon Parlaması */
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.4);
+        }
+
+        /* Her bir zaman bloğu (Sayı + Yazı) */
+        .time-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Rakamların Stili */
+        .number {
+            font-size: 18vw; /* Ekran genişliğine göre dinamik boyut */
+            line-height: 0.9;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        /* Alt Yazıların (SAAT, DAKİKA...) Stili */
+        .label {
+            font-size: 4vw;
+            color: #888888; /* Rakamlardan biraz daha sönük gri */
+            font-weight: 700;
+            letter-spacing: 5px;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        /* Masaüstü Ekranlar İçin Sınırlama (Çok büyümemesi için) */
+        @media (min-width: 1024px) {
+            .number {
+                font-size: 160px;
+            }
+            .label {
+                font-size: 24px;
+                letter-spacing: 10px;
+            }
+            .timer-container {
+                gap: 30px;
+            }
+        }
+
+        /* Etkileşimi kesen görünmez perde */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            background: transparent;
+        }
+
+    </style>
+</head>
+<body oncontextmenu="return false;" ondragstart="return false;">
+
+    <!-- Koruma Katmanı -->
+    <div class="overlay"></div>
+
+    <div class="timer-container">
+        <!-- Saat Bloğu -->
+        <div class="time-block">
+            <span id="hours" class="number">00</span>
+            <span class="label">SAAT</span>
+        </div>
+        
+        <!-- Dakika Bloğu -->
+        <div class="time-block">
+            <span id="minutes" class="number">00</span>
+            <span class="label">DAKİKA</span>
+        </div>
+
+        <!-- Saniye Bloğu -->
+        <div class="time-block">
+            <span id="seconds" class="number">00</span>
+            <span class="label">SANİYE</span>
+        </div>
+    </div>
+
+    <script>
+        // HEDEF TARİH: 5 Kasım 2027, Saat 00:00:00
+        const targetDate = new Date("November 5, 2027 00:00:00").getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance < 0) {
+                document.getElementById("hours").innerText = "00";
+                document.getElementById("minutes").innerText = "00";
+                document.getElementById("seconds").innerText = "00";
+                return;
+            }
+
+            // Hesaplamalar
+            // Not: "Gün" gösterilmeyeceği için kalan tüm günleri saate çeviriyoruz.
+            const hours = Math.floor(distance / (1000 * 60 * 60)); 
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Formatlama (Tek haneliyse başına 0 ekle)
+            const formatTime = (time) => {
+                return time < 10 ? `0${time}` : time;
+            };
+
+            // Ekrana Yazdırma
+            document.getElementById("hours").innerText = formatTime(hours);
+            document.getElementById("minutes").innerText = formatTime(minutes);
+            document.getElementById("seconds").innerText = formatTime(seconds);
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // Kısayol Tuşlarını Engelleme (Opsiyonel Güvenlik)
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || 
+                (e.ctrlKey && e.key === 'u') || 
+                (e.ctrlKey && e.key === 's') || 
+                (e.ctrlKey && e.key === 'c')) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
